@@ -1,0 +1,148 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/spline-sans-mono/500.css';
+@import 'tailwindcss';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+    --color-kas-primary: #047857;
+    --color-kas-brand: #059669;
+    --color-kas-surface: #ffffff;
+    --color-kas-background: #f8fafc;
+    --color-kas-primary-container: #ecfdf5;
+    --color-kas-surface-container: #f1f5f9;
+    --color-kas-outline: #64748b;
+    --color-kas-warning: #a56a07;
+    --color-kas-error: #dc2626;
+    --color-kas-border: #e2e8f0;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-sans); color: #0f172a; }
+:focus-visible { outline: 2px solid #047857; outline-offset: 3px; }
+
+@layer components {
+    .kas-login-input {
+        @apply min-h-11 w-full rounded-lg border border-kas-border bg-white py-2.5 text-sm text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-kas-primary focus:ring-1 focus:ring-kas-primary;
+    }
+    .kas-nav-item {
+        @apply flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600;
+    }
+    .kas-nav-active {
+        @apply bg-kas-primary-container font-semibold text-kas-primary;
+    }
+    .kas-dashboard-card {
+        @apply min-w-0 rounded-xl border border-kas-border bg-white p-4 shadow-xs;
+    }
+    .kas-amount {
+        @apply break-words text-xl font-bold tracking-tight tabular-nums md:text-2xl;
+    }
+}
+button:disabled { cursor: not-allowed; opacity: .5; }
+
+@layer components {
+    .kas-field {
+        @apply min-h-11 w-full rounded-lg border border-kas-border bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-kas-primary focus:ring-1 focus:ring-kas-primary;
+    }
+    .kas-modal {
+        @apply fixed inset-0 z-50 m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-md overflow-y-auto rounded-xl border border-kas-border bg-white p-0 shadow-xl;
+    }
+    .kas-mini-button {
+        @apply inline-flex min-h-8 items-center justify-center gap-1 rounded-md border border-kas-border bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-kas-background;
+    }
+}
+.kas-modal::backdrop { background: rgba(15, 23, 42, .42); }
+
+
+/* Phase 10 — shared responsive refinements (Tailwind utilities remain available). */
+:root {
+    --kas-header-height: 4rem;
+    --kas-bottom-nav-height: 3.75rem;
+}
+.kas-skip-link {
+    position: fixed;
+    top: .5rem;
+    left: .5rem;
+    z-index: 60;
+    padding: .65rem 1rem;
+    border-radius: .5rem;
+    background: #047857;
+    color: white;
+    transform: translateY(-160%);
+}
+.kas-skip-link:focus { transform: translateY(0); }
+.kas-main, .kas-main > *, .kas-stat, .kas-stat > *, .kas-preview > *, .kas-preview .grid > * {
+    min-width: 0;
+}
+.kas-amount {
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.kas-stat { gap: .75rem; }
+.kas-stat-label { overflow-wrap: anywhere; }
+.kas-stat-icon svg, .kas-button svg, .kas-mini-button svg, .kas-mobile-link svg { flex-shrink: 0; }
+.kas-button { min-width: 0; text-align: center; }
+.kas-field, .kas-login-input { min-width: 0; max-width: 100%; }
+.kas-main input[type="search"], .kas-main select, .kas-modal input, .kas-modal select { min-width: 0; max-width: 100%; }
+.kas-field[aria-invalid="true"], .kas-login-input[aria-invalid="true"] { border-color: #dc2626; }
+.kas-nav-menu { max-height: calc(100vh - var(--kas-header-height)); max-height: calc(100dvh - var(--kas-header-height)); overflow-y: auto; overscroll-behavior: contain; }
+.kas-main .overflow-x-auto { overscroll-behavior-x: contain; }
+.kas-main table td { overflow-wrap: anywhere; }
+.kas-modal {
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    overflow-wrap: anywhere;
+}
+.kas-modal > header { position: sticky; top: 0; z-index: 1; background: #fff; }
+.kas-modal > footer, .kas-modal form > footer { background: #fff; }
+.kas-modal [data-kas-modal-close] { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; }
+.kas-modal input[type="file"] { padding: .25rem 0; }
+.kas-modal input[type="file"]::file-selector-button { cursor: pointer; min-height: 2.25rem; }
+.kas-modal .grid > *, .kas-main .grid > * { min-width: 0; }
+.kas-login-card { overflow-wrap: anywhere; }
+.kas-mobile-link { min-width: 0; overflow-wrap: anywhere; text-align: center; }
+.kas-preview-amount { font-size: clamp(.95rem, 2vw, 1.125rem); overflow-wrap: anywhere; line-height: 1.4; }
+.kas-landing-title { font-size: clamp(1.85rem, 4vw, 3rem); line-height: 1.16; }
+.kas-landing-main section { scroll-margin-top: calc(var(--kas-header-height) + 1rem); }
+@media (max-width: 1023px) {
+    .kas-main { padding-bottom: calc(var(--kas-bottom-nav-height) + 1.5rem + env(safe-area-inset-bottom, 0px)); }
+    .kas-app-header { padding-top: env(safe-area-inset-top, 0px); }
+    .kas-nav-menu { max-height: calc(100dvh - var(--kas-header-height) - env(safe-area-inset-top, 0px)); }
+    .kas-mobile-link { min-height: var(--kas-bottom-nav-height); }
+    .kas-stat { padding: .85rem; }
+    .kas-stat-icon { width: 1.75rem; height: 1.75rem; }
+}
+@media (max-width: 767px) {
+    .kas-main { padding-inline: .875rem; padding-top: .875rem; }
+    .kas-stat { padding: .75rem; gap: .5rem; }
+    .kas-stat-icon { width: 1.5rem; height: 1.5rem; }
+    .kas-stat-icon svg { width: .875rem; height: .875rem; }
+    .kas-button { min-height: 2.75rem; }
+    .kas-mini-button { min-height: 2.5rem; }
+    .kas-field, .kas-login-input { font-size: 16px; }
+    .kas-modal > header { padding: 1rem; }
+    .kas-modal form > div:first-of-type { padding-inline: 1rem; }
+    .kas-modal > footer, .kas-modal form > footer { padding: .75rem; }
+    .kas-login-card { padding: 1.25rem; }
+    .kas-preview-body { padding: .75rem; }
+    .kas-public-header .kas-button { padding-inline: .8rem; }
+    .kas-header-row { gap: .5rem; padding-inline: .875rem; }
+    .kas-header-row [data-dashboard-toggle] { flex-shrink: 0; }
+    .kas-header-row h1 { font-size: .9rem; }
+    .kas-header-row [data-dashboard-toggle], .kas-public-header [data-menu-toggle] { min-width: 2.75rem; min-height: 2.75rem; }
+}
+@media (max-width: 360px) {
+    .kas-stat-icon { display: none; }
+    .kas-main .kas-amount { font-size: 1rem; }
+    .kas-preview-amount { font-size: .875rem; }
+    .kas-mobile-link { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
