@@ -4,7 +4,7 @@
 
 KasKita membantu bendahara mengelola tagihan, pembayaran penuh, pengeluaran, bukti nota, serta laporan kas bulanan. Anggota dapat memantau kewajiban pribadi dan penggunaan kas kelompok tanpa mengubah transaksi.
 
-Proyek final mata kuliah — Teknik Informatika, Universitas Muhammadiyah Surakarta. Implementasi MVP lokal sampai Phase 10 telah dilaporkan berhasil oleh pengembang; Phase 11 mencatat verifikasi akhir dan serah terima. Belum diklaim siap produksi.
+Proyek final mata kuliah — Teknik Informatika, Universitas Muhammadiyah Surakarta. Implementasi MVP lokal sampai Phase 10 telah dilaporkan berhasil oleh pengembang; Phase 11 mencatat verifikasi akhir dan serah terima. 
 
 ## Fitur
 
