@@ -3,6 +3,10 @@
     $user = auth()->user();
     $isTreasure = $user->role === \App\Enums\Role::Bendahara;
     $roleLabel = $isTreasure ? 'Bendahara' : 'Anggota';
+    // Label the entire separate database as simulation, even when new QRIS orders are disabled.
+    $isSandboxKas = (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'mysql'
+        && \Illuminate\Support\Facades\DB::connection()->getDatabaseName() === 'kaskita_qris_sandbox')
+        || (app()->environment('testing') && config('qris.enabled') === true);
     // Only treasurer sees group-wide unpaid counts. Reuse dashboard snapshot if supplied.
     $navUnpaidCount = $isTreasure ? ($unpaidCount ?? $navigationCash->unpaidCount()) : 0;
     $initials = collect(preg_split('/\s+/u', trim($user->name)))->take(2)
@@ -77,6 +81,12 @@
             </div>
         </header>
         <main id="main-content" tabindex="-1" class="kas-main mx-auto max-w-[1600px] px-4 pb-24 pt-5 md:px-6 lg:pb-8">
+            @if($isSandboxKas)
+                <div role="note" class="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                    <x-ui.icon name="alert" class="mt-0.5"/>
+                    <div><strong>KasKita Sandbox</strong> — seluruh saldo, tagihan, dan pembayaran di lingkungan ini merupakan data simulasi, bukan kas riil.</div>
+                </div>
+            @endif
             @yield('content')
         </main>
     </div>

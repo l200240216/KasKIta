@@ -4,6 +4,7 @@
         @case('dashboard') <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/> @break
         @case('users') <circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 4 5v1"/> @break
         @case('bill') <rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/> @break
+        @case('qris') <rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M12 3v4m0 5h5m4 0v3m-7 6v-6h4v3h3v3m-9-9H3"/> @break
         @case('payment') <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/> @break
         @case('expense') <rect x="5" y="3" width="14" height="18" rx="2"/><path d="M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3-10v12"/> @break
         @case('report') <path d="M4 20V5m0 15h16M8 16v-3m5 3V8m5 8v-5"/> @break

@@ -44,7 +44,7 @@
                 <div>
                     <label for="method" class="mb-1.5 block text-sm font-semibold">Metode Pembayaran</label>
                     <select name="method" id="method" class="kas-field" required>
-                        @foreach(\App\Enums\PaymentMethod::cases() as $m)
+                        @foreach(\App\Enums\PaymentMethod::manualCases() as $m)
                             <option value="{{ $m->value }}" @selected(old('method',$editing ? $selected->method->value : 'transfer_bank')===$m->value)>{{ $m->label() }}</option>
                         @endforeach
                     </select>

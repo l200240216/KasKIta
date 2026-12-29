@@ -85,6 +85,9 @@ class PaymentController extends Controller
             'page'=>['nullable','integer','min:1'],
         ]);
         $modal=$data['modal'] ?? ($selected ? 'receipt' : null);
+        if ($selected?->method === PaymentMethod::Qris && in_array($modal, ['edit','delete'], true)) {
+            $modal='receipt';
+        }
         abort_if($selected && $modal==='create',404);
         abort_if(!$selected && in_array($modal,['edit','delete','receipt'],true),404);
         $month=$selected ? $selected->paid_at->month : (int)($data['bulan'] ?? now()->month);
@@ -113,7 +116,9 @@ class PaymentController extends Controller
         $unpaid=collect();
         $selectedBillId=(int)($data['bill_id']??0);
         if ($modal==='create') {
-            $unpaid=Bill::query()->doesntHave('payment')->with('member.user','billingPeriod','payment')
+            $unpaid=Bill::query()->doesntHave('payment')->whereNotIn('bills.id', \App\Models\PaymentAttempt::query()->where(function ($q) {
+                $q->whereNotNull('active_bill_id')->orWhere('status','needs_review');
+            })->select('bill_id'))->with('member.user','billingPeriod','payment')
                 ->join('billing_periods','billing_periods.id','=','bills.billing_period_id')->select('bills.*')
                 ->orderBy('billing_periods.due_date')->orderBy('bills.id')->get();
         }
