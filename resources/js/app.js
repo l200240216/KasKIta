@@ -94,3 +94,36 @@ if (receiptInput instanceof HTMLInputElement && receiptName) {
         }
     });
 }
+
+// V2 Phase 4: optional QRIS copy helper. The input remains manually selectable without JS.
+const qrisCopy = document.querySelector('[data-qris-copy]');
+const qrisInput = document.getElementById('qris-image-url');
+const qrisCopyStatus = document.querySelector('[data-qris-copy-status]');
+if (qrisCopy instanceof HTMLButtonElement && qrisInput instanceof HTMLInputElement) {
+    qrisCopy.hidden = false;
+    qrisCopy.addEventListener('click', async () => {
+        try {
+            if (!navigator.clipboard?.writeText) throw new Error('Clipboard not available');
+            await navigator.clipboard.writeText(qrisInput.value);
+            if (qrisCopyStatus) qrisCopyStatus.textContent = 'URL disalin. Tempel ke simulator.';
+        } catch {
+            qrisInput.focus();
+            qrisInput.select();
+            if (qrisCopyStatus) qrisCopyStatus.textContent = 'URL dipilih. Tekan Ctrl+C atau salin secara manual.';
+        }
+    });
+}
+// Prevent accidental double taps. The server still enforces idempotency and locks.
+for (const form of document.querySelectorAll('[data-qris-form]')) {
+    form.addEventListener('submit', () => {
+        const button = form.querySelector('button[type="submit"]');
+        if (button instanceof HTMLButtonElement) {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            button.textContent = 'Memproses...';
+        }
+    });
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) window.location.reload();
+    });
+}

@@ -19,5 +19,11 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="KASKITA_DEMO" value="false" force="true"/>
+        <!-- Tests must never inherit live Sandbox credentials or feature activation. -->
+        <env name="KASKITA_QRIS_ENABLED" value="false" force="true"/>
+        <env name="KASKITA_QRIS_WEBHOOK_ENABLED" value="false" force="true"/>
+        <env name="MIDTRANS_SANDBOX_SERVER_KEY" value="" force="true"/>
+        <env name="MIDTRANS_SANDBOX_MERCHANT_ID" value="" force="true"/>
+        <env name="MIDTRANS_SANDBOX_SIGNATURE_SECRET_KEY" value="" force="true"/>
     </php>
 </phpunit>

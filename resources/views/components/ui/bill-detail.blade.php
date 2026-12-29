@@ -18,7 +18,7 @@
             <p class="mb-2 font-semibold text-kas-primary">Pembayaran Penuh</p>
             <dl class="space-y-2 text-xs">
                 <div class="flex justify-between gap-2"><dt>Tanggal Pembayaran</dt><dd>{{ $dateLabel($bill->payment->paid_at) }}</dd></div>
-                <div class="flex justify-between gap-2"><dt>Metode</dt><dd>{{ $bill->payment->method === \App\Enums\PaymentMethod::TransferBank ? 'Transfer Bank' : 'Tunai' }}</dd></div>
+                <div class="flex justify-between gap-2"><dt>Metode</dt><dd>{{ $bill->payment->method->label() }}</dd></div>
                 <div class="flex justify-between gap-2"><dt>Nominal</dt><dd class="font-semibold">{{ $rupiah($bill->payment->amount) }}</dd></div>
                 <div class="flex justify-between gap-2"><dt>Referensi</dt><dd class="break-all font-mono">{{ $bill->payment->reference_code }}</dd></div>
             </dl>

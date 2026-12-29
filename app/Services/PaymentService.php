@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\Role;
+use App\Enums\PaymentMethod;
+use App\Models\PaymentAttempt;
 use App\Models\AuditLog;
 use App\Models\Bill;
 use App\Models\Payment;
@@ -19,6 +21,7 @@ final class PaymentService
     public function record(User $actor, array $data): Payment
     {
         $this->authorize($actor);
+        $this->validateManualMethod($data);
         return DB::transaction(function () use ($actor,$data): Payment {
             $this->cash->acquireMutationLock();
             $bill = Bill::query()->lockForUpdate()->find($data['bill_id']);
@@ -28,6 +31,8 @@ final class PaymentService
             if ($bill->payment()->exists()) {
                 throw ValidationException::withMessages(['bill_id'=>'Tagihan ini sudah lunas. Pembayaran ganda tidak diizinkan.']);
             }
+
+            $this->guardAttempt($bill->id);
 
             // Include unpaid invoices of inactive members; treasurer can settle their existing debts.
             $bill->load('member.user','billingPeriod');
@@ -50,9 +55,14 @@ final class PaymentService
     public function correct(User $actor, Payment $target, array $data): void
     {
         $this->authorize($actor);
+        $this->validateManualMethod($data);
         DB::transaction(function () use ($actor,$target,$data): void {
             $this->cash->acquireMutationLock();
             $payment = Payment::query()->lockForUpdate()->findOrFail($target->id);
+            if ($payment->method === PaymentMethod::Qris) {
+                throw ValidationException::withMessages(['payment'=>'Pembayaran QRIS terverifikasi tidak bisa diedit atau dihapus manual.']);
+            }
+            $this->guardAttempt($payment->bill_id);
             if ($this->cash->balance() < 0) {
                 throw ValidationException::withMessages(['payment'=>'Koreksi dibatalkan karena saldo kas saat ini negatif.']);
             }
@@ -73,6 +83,10 @@ final class PaymentService
         DB::transaction(function () use ($actor,$target): void {
             $this->cash->acquireMutationLock();
             $payment = Payment::query()->lockForUpdate()->findOrFail($target->id);
+            if ($payment->method === PaymentMethod::Qris) {
+                throw ValidationException::withMessages(['payment'=>'Pembayaran QRIS terverifikasi tidak bisa diedit atau dihapus manual.']);
+            }
+            $this->guardAttempt($payment->bill_id);
             if ($this->cash->balance() < $payment->amount) {
                 throw ValidationException::withMessages(['payment'=>'Pembayaran tidak dapat dihapus karena akan menyebabkan saldo kas negatif.']);
             }
@@ -81,6 +95,22 @@ final class PaymentService
             $payment->delete();
             // Bill status is calculated automatically from the payment relation and due date.
         },3);
+    }
+
+    private function validateManualMethod(array $data): void
+    {
+        if (! in_array($data['method'] ?? null, array_column(PaymentMethod::manualCases(), 'value'), true)) {
+            throw ValidationException::withMessages(['method'=>'Pembayaran manual hanya tunai atau transfer bank.']);
+        }
+    }
+
+    private function guardAttempt(int $billId): void
+    {
+        if (PaymentAttempt::where('bill_id', $billId)->where(function ($q) {
+            $q->whereNotNull('active_bill_id')->orWhere('status', 'needs_review');
+        })->exists()) {
+            throw ValidationException::withMessages(['payment'=>'Tagihan memiliki transaksi QRIS yang belum terselesaikan. Cek status sebelum melakukan pencatatan manual.']);
+        }
     }
 
     private function nextReference(string $date, string $name): string
