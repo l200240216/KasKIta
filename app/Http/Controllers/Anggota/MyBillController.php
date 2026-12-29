@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Anggota;
 use App\Http\Controllers\Controller;
 use App\Models\Bill;
 use App\Models\Member;
+use App\Models\PaymentAttempt;
+use App\Enums\PaymentAttemptStatus;
+use App\Services\Qris\MidtransSandboxClient;
 use App\Services\BillingService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,7 +15,7 @@ use Illuminate\View\View;
 
 class MyBillController extends Controller
 {
-    public function __construct(private BillingService $billing) {}
+    public function __construct(private BillingService $billing, private MidtransSandboxClient $qris) {}
 
     public function index(Request $request): View
     {
@@ -59,6 +62,17 @@ class MyBillController extends Controller
         $years = (clone $base)->join('billing_periods','billing_periods.id','=','bills.billing_period_id')
             ->distinct()->pluck('billing_periods.year')->concat([$year,now()->year])->unique()->sortDesc()->values();
 
-        return view('anggota.billing.index',compact('year','status','current','annualPaid','overdue','paidCount','totalCount','selected','bills','filters','years'));
+        $qrisAvailable = $this->qris->available();
+        $qrisAttempt = null;
+        // Only load an attempt for a bill already confirmed to belong to this member.
+        // Prioritise unresolved review across ALL historical orders before the active slot.
+        if ($qrisAvailable && $selected) {
+            $attempts = PaymentAttempt::where('bill_id',$selected->id);
+            $qrisAttempt = (clone $attempts)->where('status',PaymentAttemptStatus::NeedsReview->value)->latest('id')->first()
+                ?? (clone $attempts)->where('active_bill_id',$selected->id)->latest('id')->first()
+                ?? (clone $attempts)->latest('id')->first();
+        }
+
+        return view('anggota.billing.index',compact('year','status','current','annualPaid','overdue','paidCount','totalCount','selected','bills','filters','years','qrisAvailable','qrisAttempt'));
     }
 }

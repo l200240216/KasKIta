@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Bill;
 use App\Models\BillingPeriod;
 use App\Models\Member;
+use App\Models\PaymentAttempt;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -68,7 +69,7 @@ final class BillingService
             $changesAmount = $amount !== $period->amount;
 
             if ($changesAmount && $this->hasEverPayment($period)) {
-                throw ValidationException::withMessages(['amount'=>'Nominal periode yang pernah memiliki pembayaran tidak dapat diubah.']);
+                throw ValidationException::withMessages(['amount'=>'Nominal periode dengan riwayat pembayaran atau QRIS tidak dapat diubah.']);
             }
             $memberIds = $period->bills()->orderBy('member_id')->pluck('member_id')->map(fn ($id)=>(int) $id)->all();
             $before = $this->snapshot($period, $memberIds);
@@ -90,7 +91,7 @@ final class BillingService
             $this->cash->acquireMutationLock();
             $period = BillingPeriod::query()->lockForUpdate()->findOrFail($target->id);
             if ($this->hasEverPayment($period)) {
-                throw ValidationException::withMessages(['period'=>'Periode yang pernah memiliki pembayaran tidak dapat dihapus.']);
+                throw ValidationException::withMessages(['period'=>'Periode dengan riwayat pembayaran atau QRIS tidak dapat dihapus.']);
             }
             $memberIds = $period->bills()->orderBy('member_id')->pluck('member_id')->map(fn ($id)=>(int) $id)->all();
             // Required for MemberService's historical deletion guard, even after all bills are gone.
@@ -107,7 +108,7 @@ final class BillingService
 
     public function hasEverPayment(BillingPeriod $period): bool
     {
-        if ($period->bills()->whereHas('payment')->exists()) {
+        if ($period->bills()->whereHas('payment')->exists() || PaymentAttempt::whereIn('bill_id', $period->bills()->select('id'))->exists()) {
             return true;
         }
 

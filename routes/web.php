@@ -1,6 +1,12 @@
 <?php
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\Webhooks\MidtransQrisWebhookController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use App\Http\Controllers\ExpenseReceiptController;
 use App\Http\Middleware\EnsureActiveMember;
 use App\Models\Bill;
@@ -12,6 +18,16 @@ use App\Models\User;
 use App\Services\CashService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+
+// Midtrans posts signed JSON server-to-server. Exempt ONLY this route from
+// browser-session and CSRF middleware; every member/admin form stays protected.
+Route::post('/webhooks/midtrans/qris', MidtransQrisWebhookController::class)
+    ->withoutMiddleware([
+        PreventRequestForgery::class, StartSession::class, ShareErrorsFromSession::class,
+        EncryptCookies::class, AddQueuedCookiesToResponse::class,
+    ])
+    ->middleware('throttle:60,1,qris-webhook')
+    ->name('webhooks.midtrans.qris');
 
 Route::view('/', 'landing.index')->name('landing');
 

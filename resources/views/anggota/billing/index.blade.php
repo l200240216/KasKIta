@@ -1,6 +1,9 @@
 @extends('layouts.dashboard')
 @section('title','Iuran Saya')
-@section('subtitle','Tagihan iuran bulanan dan status pelunasan Anda (Hanya Baca)')
+@section('subtitle', $qrisAvailable ? 'Tagihan iuran pribadi dan pembayaran QRIS Sandbox' : 'Tagihan iuran bulanan dan status pelunasan Anda (Hanya Baca)')
+@if($qrisAvailable)
+    @section('mobile-subtitle', auth()->user()->name.' • Iuran Pribadi')
+@endif
 @section('content')
 @php
     $rupiah = fn ($n) => 'Rp '.number_format($n,0,',','.');
@@ -45,7 +48,14 @@
                         <td class="whitespace-nowrap px-4 py-3 font-medium">{{ $rupiah($bill->amount) }}</td>
                         <td class="px-4 py-3"><x-ui.badge :status="$bill->status->value">{{ $bill->status->label() }}</x-ui.badge></td>
                         <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ $bill->payment ? $dateLabel($bill->payment->paid_at) : '—' }}</td>
-                        <td class="px-4 py-3 text-right"><a href="{{ route('anggota.iuran.show',array_merge($filters,['bill'=>$bill])) }}" class="kas-mini-button !text-kas-primary"><x-ui.icon name="eye"/> Detail</a></td>
+                        <td class="px-4 py-3 text-right">
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                <a href="{{ route('anggota.iuran.show',array_merge($filters,['bill'=>$bill])) }}" class="kas-mini-button !text-kas-primary"><x-ui.icon name="eye"/> Detail</a>
+                                @if($qrisAvailable && ! $bill->payment && $bill->amount > 0)
+                                    <a href="{{ route('anggota.iuran.show',array_merge($filters,['bill'=>$bill])) }}" class="kas-mini-button !bg-kas-primary !text-white hover:!bg-emerald-800"><x-ui.icon name="qris"/> Bayar QRIS</a>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada tagihan yang sesuai.</td></tr>
@@ -61,6 +71,11 @@
                         <p @class(['mt-1 text-xs','text-kas-primary'=>$bill->payment !== null,'text-kas-error'=>$bill->status === \App\Enums\BillStatus::Menunggak,'text-kas-warning'=>$bill->status === \App\Enums\BillStatus::BelumLunas])>{{ $bill->payment ? 'Lunas '.$dateLabel($bill->payment->paid_at) : $bill->status->label() }}</p></div>
                     <div class="shrink-0 text-right"><p class="text-sm font-bold">{{ $rupiah($bill->amount) }}</p><a href="{{ route('anggota.iuran.show',array_merge($filters,['bill'=>$bill])) }}" class="kas-mini-button mt-2 !text-kas-primary"><x-ui.icon name="eye"/> Detail</a></div>
                 </div>
+                @if($qrisAvailable && ! $bill->payment && $bill->amount > 0)
+                    <div class="mt-3 border-t border-kas-border pt-3">
+                        <x-ui.button :href="route('anggota.iuran.show',array_merge($filters,['bill'=>$bill]))" class="w-full !min-h-9 !py-2 !text-xs"><x-ui.icon name="qris"/> Bayar QRIS</x-ui.button>
+                    </div>
+                @endif
             </article>
         @empty
             <p class="p-5 text-center text-sm text-slate-500">Tidak ada tagihan yang sesuai.</p>
@@ -74,6 +89,9 @@
     @endphp
     <x-ui.modal title="Detail Iuran Saya" :close-url="$closeUrl">
         <x-ui.bill-detail :bill="$selected"/>
+        @if($qrisAvailable && ($qrisAttempt || ! $selected->payment))
+            @include('anggota.billing.qris-panel',['bill'=>$selected,'attempt'=>$qrisAttempt])
+        @endif
         <footer class="border-t border-kas-border p-4 text-right"><x-ui.button :href="$closeUrl" variant="secondary">Tutup</x-ui.button></footer>
     </x-ui.modal>
 @endif

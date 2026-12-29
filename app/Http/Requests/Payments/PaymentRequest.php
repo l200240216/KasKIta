@@ -18,7 +18,7 @@ abstract class PaymentRequest extends FormRequest
     {
         return [
             'paid_at' => ['required','date_format:Y-m-d','after_or_equal:2000-01-01','before_or_equal:'.today()->toDateString()],
-            'method' => ['required',Rule::in(array_column(PaymentMethod::cases(),'value'))],
+            'method' => ['required',Rule::in(array_column(PaymentMethod::manualCases(),'value'))],
         ];
     }
 
